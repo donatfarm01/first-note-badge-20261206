@@ -397,8 +397,8 @@ const STEPS: Record<string, number> = {
 };
 
 function drawNoteHead(cx: number, cy: number): void {
-  fillEllipse(cx, cy, 11.5, 8, -18, GOLD_BRIGHT, 1);
-  fillEllipse(cx - 1, cy - 1, 7, 4.5, -18, [250, 230, 160], 0.9);
+  fillEllipse(cx, cy, 13, 9, -18, GOLD_BRIGHT, 1);
+  fillEllipse(cx - 1, cy - 1, 8, 5, -18, [250, 230, 160], 0.9);
 }
 
 function drawFlag(sx: number, syTop: number): void {
@@ -423,10 +423,11 @@ function drawStaff(): void {
   const melNo = "\u2014  No. 994";
   const mw = textWidth(FONT_SANS_BOLD, "YOUR MELODY", 22, 3);
   drawText(FONT_SANS, melNo, x0 + mw + 14, 838, 20, MUTED, 1);
-  // Five staff lines.
+  // Five staff lines — 2px / 0.9 alpha so they survive thumbnail size
+  // (the old 1.6px / 0.75 lines washed out against the navy).
   for (let i = 0; i < 5; i++) {
     const y = yBottom - i * gap;
-    drawLine(x0, y, x1, y, 1.6, STAFF, 0.75);
+    drawLine(x0, y, x1, y, 2, STAFF, 0.9);
   }
   // Notes.
   const nx0 = 170;
@@ -442,25 +443,26 @@ function drawStaff(): void {
     for (let s = lo; s <= hi; s += 2) {
       if (s < 30 || s > 38) {
         const ly = yBottom - (s - 30) * (gap / 2);
-        drawLine(nx - 18, ly, nx + 18, ly, 1.8, STAFF, 0.9);
+        drawLine(nx - 18, ly, nx + 18, ly, 2.2, STAFF, 0.95);
       }
     }
     drawNoteHead(nx, ny);
     // Stem up from the right side of the head.
-    drawLine(nx + 10, ny - 2, nx + 10, ny - 38, 2.6, GOLD_BRIGHT, 1);
-    if (BEATS[i] === 0.5) drawFlag(nx + 10, ny - 38);
-    // Note name + rhythm under the staff.
-    drawTextCentered(FONT_SANS_BOLD, NOTES[i], nx, 938, 24, GOLD_BRIGHT, 1);
-    const beat = BEATS[i] === 0.5 ? "0.5 beat" : "1 beat";
-    drawTextCentered(FONT_SANS, beat, nx, 962, 15, MUTED, 0);
+    drawLine(nx + 11, ny - 2, nx + 11, ny - 38, 3, GOLD_BRIGHT, 1);
+    if (BEATS[i] === 0.5) drawFlag(nx + 11, ny - 38);
+    // Note name under the staff, larger so the melody reads at a glance.
+    // (The old 15px "0.5 beat" labels under each note were the smallest,
+    // squintiest text in the frame; rhythm stays encoded in the flags,
+    // and the full melody now also reads as one plain line below.)
+    drawTextCentered(FONT_SANS_BOLD, NOTES[i], nx, 936, 27, GOLD_BRIGHT, 1);
   }
 }
 
 function main(): void {
   // Background: deep navy gradient + soft glow behind the badge.
   fillVerticalGradient([11, 18, 32], [8, 12, 24]);
-  radialGlow(512, 521, 330, [38, 58, 96], 0.55);
-  radialGlow(512, 521, 200, [52, 74, 120], 0.35);
+  radialGlow(512, 531, 350, [38, 58, 96], 0.65);
+  radialGlow(512, 531, 220, [52, 74, 120], 0.4);
 
   // Gold frame + corner accents.
   strokeRect(22, 22, 1002, 1002, 2, GOLD, 0.9);
@@ -473,12 +475,10 @@ function main(): void {
     drawLine(cx, cy, cx, cy + dy * 30, 3, GOLD_BRIGHT, 1);
   }
 
-  // Header: wordmark left, pass card thumbnail right.
-  drawText(FONT_SERIF_BOLD, "SYMPHONY", 56, 88, 40, GOLD_BRIGHT, 10);
-  drawText(FONT_SANS, "DETAIL PASSPORT \u2014 RHAPSODY No. 1", 56, 120, 20, MUTED, 3);
-  const pass = loadRaw("pass");
-  blit(pass.data, pass.w, pass.h, 792, 40, 176, 100, {});
-  strokeRect(792, 40, 968, 140, 2, GOLD, 0.9);
+  // Header: wordmark centred. The old pass-card thumbnail rendered as a
+  // blank gold box at this size and only cluttered the frame, so it is gone.
+  drawTextCentered(FONT_SERIF_BOLD, "SYMPHONY", 512, 88, 40, GOLD_BRIGHT, 10);
+  drawTextCentered(FONT_SANS, "DETAIL PASSPORT \u2014 RHAPSODY No. 1", 512, 120, 20, MUTED, 3);
 
   // Divider.
   drawLine(56, 160, 968, 160, 1.5, GOLD, 0.55);
@@ -487,11 +487,12 @@ function main(): void {
   drawTextCentered(FONT_SANS_BOLD, "zhiver", 512, 252, 96, WHITE, 2);
   drawTextCentered(FONT_SANS, "BINANCE AGENT ID  \u2022  BSC", 512, 288, 21, MUTED, 4);
 
-  // The FIRST NOTE badge stamp, large and central.
+  // The FIRST NOTE badge stamp, large and central — the unmistakable
+  // subject of the frame (was 430px; dead navy space flanked it).
   const badge = loadRaw("badge");
-  blit(badge.data, badge.w, badge.h, 297, 306, 430, 430, { circle: true });
-  strokeCircle(512, 521, 219, 2, GOLD, 0.75);
-  strokeCircle(512, 521, 226, 1, GOLD, 0.35);
+  blit(badge.data, badge.w, badge.h, 277, 296, 470, 470, { circle: true });
+  strokeCircle(512, 531, 239, 2, GOLD, 0.75);
+  strokeCircle(512, 531, 246, 1, GOLD, 0.35);
 
   // Prelude Pass number.
   drawTextCentered(FONT_SANS_BOLD, "PRELUDE PASS #994", 512, 800, 52, GOLD_BRIGHT, 3);
@@ -499,11 +500,13 @@ function main(): void {
   // Melody staff.
   drawStaff();
 
-  // Footer: badge identity, with the melody's total length at the right.
-  drawTextCentered(FONT_SANS, "Badge #521  \u2022  Streak 1  \u2022  Soulbound", 512, 990, 19, MUTED, 2);
-  const dur = "4.5 beats  \u2022  2.03 s";
-  const dw = textWidth(FONT_SANS, dur, 19, 1);
-  drawText(FONT_SANS, dur, 968 - dw, 990, 19, MUTED, 1);
+  // Melody as one plain text line: the 8 notes readable without
+  // squinting, even at thumbnail size.
+  drawTextCentered(FONT_SANS_BOLD, "C4 \u2014 G4 \u2014 C4 \u2014 C5 \u2014 A5 \u2014 D4 \u2014 D4 \u2014 D5", 512, 968, 26, GOLD_BRIGHT, 2);
+
+  // Footer: badge identity on one centred line. (The old split
+  // left-centred/right footer collided into a run-on line at the edge.)
+  drawTextCentered(FONT_SANS, "Badge #521  \u2022  Streak 1  \u2022  Soulbound  \u2022  4.5 beats  \u2022  2.03 s", 512, 992, 18, MUTED, 2);
 
   // Encode + write.
   const png = encodePNG(canvas, W, H);
